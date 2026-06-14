@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Taskify - Professional Task Manager</title>
+    <style>
+        /* Clean Solid Light Aesthetic */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+        
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { background: #F3F4F6; color: #111827; font-family: 'Inter', system-ui, sans-serif; min-height: 100vh; padding-bottom: 60px; }
+
+        /* Auth Section Styling */
+        #auth-section { display: flex; align-items: center; justify-content: center; min-height: 100vh; padding: 20px; animation: fadeIn 0.4s ease; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        /* Layout Container */
+        .container { max-width: 640px; margin: 0 auto; padding: 0 20px; }
+
+        /* Header Component */
+        header { background: #FFFFFF; border-bottom: 1px solid #E5E7EB; padding: 28px 0 20px; position: sticky; top: 0; z-index: 10; }
+        .header-inner { display: flex; justify-content: space-between; align-items: flex-start; padding-bottom: 20px; }
+        .logo { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+        .logo-mark { width: 32px; height: 32px; background: #4F46E5; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 800; color: #FFFFFF; }
+        .logo-text { font-size: 22px; font-weight: 700; color: #111827; }
+        .tagline { font-size: 12px; color: #6B7280; }
+        .stats-row { display: flex; gap: 20px; }
+        .stat { display: flex; flex-direction: column; align-items: center; }
+        .stat-value { font-size: 22px; font-weight: 700; line-height: 1; color: #111827; }
+        .stat-label { font-size: 10px; color: #6B7280; text-transform: uppercase; margin-top: 3px; }
+        
+        /* Progress Bar */
+        .progress-bar { height: 6px; background: #E5E7EB; border-radius: 3px; position: relative; }
+        .progress-fill { height: 100%; background: #4F46E5; border-radius: 3px; width: 0%; transition: width 0.5s; }
+
+        /* Forms */
+        main { padding-top: 24px; }
+        .form-card { background: #FFFFFF; border: 1px solid #E5E7EB; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05); border-radius: 12px; padding: 24px; margin-bottom: 24px; }
+        .form-title { font-size: 14px; font-weight: 700; color: #374151; margin-bottom: 18px; text-transform: uppercase; }
+        .field { margin-bottom: 16px; }
+        .label { display: block; font-size: 12px; font-weight: 600; color: #4B5563; margin-bottom: 6px; text-transform: uppercase; }
+        input, textarea { width: 100%; background: #F9FAFB; border: 1px solid #D1D5DB; border-radius: 8px; padding: 11px 14px; outline: none; font-family: inherit; }
+        input:focus { border-color: #4F46E5 !important; background: #FFFFFF; }
+        .btn-primary { background: #4F46E5; color: #FFFFFF; border: none; border-radius: 8px; padding: 10px 22px; font-weight: 600; cursor: pointer; width: 100%; }
+        .btn-ghost { background: #FFFFFF; color: #4B5563; border: 1px solid #D1D5DB; border-radius: 8px; padding: 10px 18px; cursor: pointer; }
+
+        /* Priority Options */
+        .priority-row { display: flex; gap: 8px; }
+        .priority-btn { flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 9px; border-radius: 8px; cursor: pointer; border: 1.5px solid #E5E7EB; background: #FFFFFF; }
+        .priority-dot { width: 8px; height: 8px; border-radius: 50%; }
+
+        /* Tasks */
+        .task-card { background: #FFFFFF; border-radius: 12px; padding: 16px; display: flex; align-items: flex-start; gap: 14px; border: 1px solid #E5E7EB; margin-bottom: 12px; }
+        .check-btn { width: 24px; height: 24px; border-radius: 6px; border: 2px solid #D1D5DB; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+        .task-body { flex: 1; }
+        .task-title { font-size: 15px; font-weight: 600; }
+        .badge { font-size: 10px; font-weight: 700; padding: 3px 8px; border-radius: 6px; text-transform: uppercase; }
+        .filter-row { display: flex; gap: 4px; margin-bottom: 16px; background: #E5E7EB; border-radius: 10px; padding: 4px; }
+        .filter-btn { flex: 1; padding: 8px; border: none; background: transparent; cursor: pointer; font-size: 13px; font-weight: 600; }
+        .filter-btn.active { background: #FFFFFF; border-radius: 6px; }
+        .action-btn { width: 32px; height: 32px; border-radius: 8px; border: none; background: #F3F4F6; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+    <section id="auth-section">
+        <div class="form-card" style="width: 100%; max-width: 400px;">
+            <h2 id="auth-title" class="form-title" style="text-align: center; margin-bottom: 24px;">Login to Taskify</h2>
+            <div class="field">
+                <label class="label">Email</label>
+                <input type="email" id="auth-email" placeholder="name@company.com">
+            </div>
+            <div class="field">
+                <label class="label">Password</label>
+                <input type="password" id="auth-password" placeholder="••••••••">
+            </div>
+            <button onclick="handleAuth()" class="btn-primary">Continue</button>
+            <p style="text-align: center; font-size: 13px; color: #6B7280; margin-top: 16px;">
+                <span id="auth-mode-text">Don't have an account?</span> 
+                <a href="#" onclick="toggleAuthMode()" style="color: #4F46E5; font-weight: 600; text-decoration: none;">Sign Up</a>
+            </p>
+        </div>
+    </section>
+
+    <div id="app-content" style="display: none;">
+        <header>
+            <div class="container">
+                <div class="header-inner">
+                    <div>
+                        <div class="logo">
+                            <div class="logo-mark">T</div>
+                            <span class="logo-text">Taskify</span>
+                        </div>
+                        <p class="tagline">Stay focused. Get it done.</p>
+                    </div>
+                    <div class="stats-row">
+                        <div class="stat"><span id="stat-total" class="stat-value">0</span><span class="stat-label">Total</span></div>
+                        <div class="stat"><span id="stat-active" class="stat-value" style="color: #4F46E5;">0</span><span class="stat-label">Active</span></div>
+                        <div class="stat"><span id="stat-done" class="stat-value" style="color: #059669;">0</span><span class="stat-label">Done</span></div>
+                    </div>
+                </div>
+                <div id="progress-container" class="progress-bar" style="display: none;"><div id="progress-fill" class="progress-fill"></div></div>
+            </div>
+        </header>
+
+        <main class="container">
+            <section class="form-card">
+                <h2 id="form-heading" class="form-title">+ New Task</h2>
+                <form id="task-form" onsubmit="event.preventDefault(); handleSubmit();">
+                    <div class="field">
+                        <label class="label">Task Title <span style="color:red">*</span></label>
+                        <input type="text" id="form-title" placeholder="What needs to be done?">
+                    </div>
+                    <div class="field">
+                        <label class="label">Priority <span style="color:red">*</span></label>
+                        <div class="priority-row">
+                            <button type="button" class="priority-btn" id="p-low" onclick="handlePriorityChange('Low')"><span class="priority-dot" style="background: #0D9488;"></span> Low</button>
+                            <button type="button" class="priority-btn" id="p-medium" onclick="handlePriorityChange('Medium')"><span class="priority-dot" style="background: #D97706;"></span> Medium</button>
+                            <button type="button" class="priority-btn" id="p-high" onclick="handlePriorityChange('High')"><span class="priority-dot" style="background: #E11D48;"></span> High</button>
+                        </div>
+                    </div>
+                    <div style="display: flex; gap: 10px; justify-content: flex-end;">
+                        <button type="button" id="btn-cancel" class="btn-ghost" style="display: none;" onclick="handleCancel()">Cancel</button>
+                        <button type="submit" id="btn-submit" class="btn-primary" style="width: auto;">Add Task</button>
+                    </div>
+                </form>
+            </section>
+
+            <nav class="filter-row">
+                <button class="filter-btn active" id="f-all" onclick="setFilter('All')">All</button>
+                <button class="filter-btn" id="f-active" onclick="setFilter('Active')">Active</button>
+                <button class="filter-btn" id="f-completed" onclick="setFilter('Completed')">Completed</button>
+            </nav>
+
+            <div id="list-wrapper" class="list-container"></div>
+        </main>
+    </div>
+
+    <script>
+        // AUTH LOGIC
+        let isLoginMode = true;
+        function toggleAuthMode() {
+            isLoginMode = !isLoginMode;
+            document.getElementById('auth-title').textContent = isLoginMode ? "Login to Taskify" : "Create Account";
+            document.getElementById('auth-mode-text').textContent = isLoginMode ? "Don't have an account?" : "Already have an account?";
+            document.querySelector('#auth-section a').textContent = isLoginMode ? "Sign Up" : "Login";
+        }
+
+        function handleAuth() {
+            const email = document.getElementById('auth-email').value;
+            if(email) {
+                document.getElementById('auth-section').style.display = 'none';
+                document.getElementById('app-content').style.display = 'block';
+            } else { alert("Please enter an email."); }
+        }
+
+        // TASK APP LOGIC
+        let tasks = [];
+        let activePriority = "";
+        let editingId = null;
+        const PRIORITIES = [
+            { label: "Low", color: "#0D9488", bg: "#CCFBF1" },
+            { label: "Medium", color: "#D97706", bg: "#FEF3C7" },
+            { label: "High", color: "#E11D48", bg: "#FFE4E6" }
+        ];
+
+        function handlePriorityChange(label) {
+            activePriority = label;
+            document.querySelectorAll('.priority-btn').forEach(b => {
+                b.style.background = "#FFFFFF";
+                b.style.borderColor = "#E5E7EB";
+            });
+            event.currentTarget.style.background = "#F9FAFB";
+            event.currentTarget.style.borderColor = "#4F46E5";
+        }
+
+        function handleSubmit() {
+            const title = document.getElementById('form-title').value;
+            if(!title || !activePriority) return alert("All fields required");
+            
+            if(editingId) {
+                tasks = tasks.map(t => t.id === editingId ? {...t, title, priority: activePriority} : t);
+                handleCancel();
+            } else {
+                tasks.push({ id: Date.now(), title, priority: activePriority, completed: false });
+            }
+            document.getElementById('form-title').value = "";
+            render();
+        }
+
+        function toggleComplete(id) {
+            tasks = tasks.map(t => t.id === id ? {...t, completed: !t.completed} : t);
+            render();
+        }
+
+        function handleDelete(id) {
+            tasks = tasks.filter(t => t.id !== id);
+            render();
+        }
+
+        function handleEdit(id) {
+            const t = tasks.find(x => x.id === id);
+            editingId = id;
+            document.getElementById('form-title').value = t.title;
+            document.getElementById('btn-submit').textContent = "Save Changes";
+            document.getElementById('btn-cancel').style.display = "block";
+            handlePriorityChange(t.priority);
+        }
+
+        function handleCancel() {
+            editingId = null;
+            document.getElementById('form-title').value = "";
+            document.getElementById('btn-submit').textContent = "Add Task";
+            document.getElementById('btn-cancel').style.display = "none";
+        }
+
+        function render() {
+            const list = document.getElementById('list-wrapper');
+            list.innerHTML = tasks.map(t => {
+                const pri = PRIORITIES.find(p => p.label === t.priority);
+                return `
+                <div class="task-card" style="border-left: 4px solid ${pri.color}">
+                    <button class="check-btn" onclick="toggleComplete(${t.id})" style="background:${t.completed ? pri.color : '#FFF'}">${t.completed ? '✓' : ''}</button>
+                    <div class="task-body">
+                        <div class="task-title">${t.title}</div>
+                        <span class="badge" style="color:${pri.color}; background:${pri.bg}">${t.priority}</span>
+                    </div>
+                    <button class="action-btn" onclick="handleEdit(${t.id})">✎</button>
+                    <button class="action-btn" onclick="handleDelete(${t.id})">✕</button>
+                </div>
+            `}).join('');
+            
+            document.getElementById('stat-total').textContent = tasks.length;
+            document.getElementById('stat-active').textContent = tasks.filter(t => !t.completed).length;
+            document.getElementById('stat-done').textContent = tasks.filter(t => t.completed).length;
+            document.getElementById('progress-container').style.display = tasks.length > 0 ? "block" : "none";
+            document.getElementById('progress-fill').style.width = tasks.length ? (tasks.filter(t=>t.completed).length / tasks.length * 100) + "%" : "0%";
+        }
+
+        function setFilter(f) {
+            document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+            event.currentTarget.classList.add('active');
+        }
+    </script>
+</body>
+</html>
